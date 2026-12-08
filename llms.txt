@@ -1,10 +1,10 @@
 # tokenkit
 
-> . Part of the WyattAu estate: https://wyattsnotes.wyattau.com
+> Type-safe JWT encode/decode for Rust with configurable validation, secret rotation, key rotation, and revocation support. Part of the WyattAu estate: https://wyattsnotes.wyattau.com
 
 ## Crates
 
-- [tokenkit](https://docs.rs/tokenkit): v?, 
+- [tokenkit](https://docs.rs/tokenkit): v1.0.1, Type-safe JWT encode/decode for Rust with configurable validation, secret rotation, key rotation, and revocation support
 
 ## Docs
 
