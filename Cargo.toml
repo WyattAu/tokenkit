@@ -15,6 +15,10 @@ jsonwebtoken = { version = "11", features = ["rust_crypto"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 chrono = { version = "0.4", features = ["serde"] }
+# Dual-run switch (CHRONO-JIFF-DUALRUN.md): swaps the StandardClaims time
+# fields and the stamping arithmetic from chrono to jiff. chrono stays the
+# default; enabling `jiff` selects the jiff arm.
+jiff = { version = "1.1", features = ["serde"], optional = true }
 thiserror = "2"
 uuid = { version = "1", features = ["v4"] }
 async-trait = { version = "0.1", optional = true }
@@ -37,6 +41,9 @@ revocation = ["tokio", "dep:async-trait"]
 revocation-redis = ["revocation", "dep:redis"]
 rotation = []
 jwks = ["tokio", "dep:reqwest"]
+# Dual-run switch (CHRONO-JIFF-DUALRUN.md): jiff arm of the claims time
+# fields and the stamping arithmetic. Non-default; chrono stays the default.
+jiff = ["dep:jiff"]
 
 [lints.clippy]
 unwrap_used = "deny"

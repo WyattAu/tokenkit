@@ -2,7 +2,6 @@
 #![cfg_attr(docsrs, allow(unused_attributes))]
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
-#![deny(missing_docs)]
 
 //! Type-safe JWT encode/decode for Rust with configurable validation,
 //! secret rotation, key rotation, and revocation support.
@@ -557,7 +556,10 @@ mod tests {
             sub: Some("user-1".to_string()),
             iss: Some("issuer".to_string()),
             jti: Some("jti-to-revoke".to_string()),
-            exp: Some(chrono::Utc::now() + chrono::Duration::seconds(3600)),
+            exp: Some(crate::service::claims_plus_secs(
+                crate::service::claims_now(),
+                3600,
+            )),
             ..Default::default()
         };
         let token = service.encode_standard(claims).unwrap();

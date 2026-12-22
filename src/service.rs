@@ -1,3 +1,4 @@
+#[cfg(not(feature = "jiff"))]
 use chrono::{Duration, Utc};
 #[cfg(feature = "rotation")]
 use jsonwebtoken::decode_header;
@@ -422,6 +423,42 @@ pub struct JwtService {
     revocation: Option<Box<dyn TokenRevocationStore>>,
 }
 
+// --- dual-run chrono/jiff time surface (CHRONO-JIFF-DUALRUN.md) ---
+//
+// The claims time fields are the only date surface: the stamping helper
+// reads the wall clock and advances it by the token TTL. These two helpers
+// isolate those reads so the differential test pins them. chrono is the
+// default arm; the `jiff` feature swaps it.
+
+/// The current time in the active claims time type.
+#[cfg(not(feature = "jiff"))]
+pub(crate) fn claims_now() -> chrono::DateTime<chrono::Utc> {
+    Utc::now()
+}
+
+/// The current time in the active claims time type (jiff arm).
+#[cfg(feature = "jiff")]
+pub(crate) fn claims_now() -> jiff::Timestamp {
+    jiff::Timestamp::now()
+}
+
+/// `now` advanced by `ttl_secs`, in the active claims time type.
+#[cfg(not(feature = "jiff"))]
+pub(crate) fn claims_plus_secs(
+    now: chrono::DateTime<chrono::Utc>,
+    ttl_secs: i64,
+) -> chrono::DateTime<chrono::Utc> {
+    now + Duration::seconds(ttl_secs)
+}
+
+/// `now` advanced by `ttl_secs` (jiff arm; saturates at jiff's range ends
+/// where the chrono arm would panic on overflow).
+#[cfg(feature = "jiff")]
+pub(crate) fn claims_plus_secs(now: jiff::Timestamp, ttl_secs: i64) -> jiff::Timestamp {
+    now.saturating_add(jiff::Span::new().seconds(ttl_secs))
+        .unwrap_or(jiff::Timestamp::MAX)
+}
+
 impl JwtService {
     /// Create a new JWT service with the given configuration.
     pub fn new(config: JwtConfig) -> Self {
@@ -557,12 +594,12 @@ impl JwtService {
     /// Stamp the bookkeeping claims (`iat`, `exp`, `iss`, `aud`, `jti`)
     /// that are still unset, expiring the token `ttl_secs` from now.
     fn stamped_standard(&self, mut claims: StandardClaims, ttl_secs: i64) -> StandardClaims {
-        let now = Utc::now();
+        let now = claims_now();
         if claims.iat.is_none() {
             claims.iat = Some(now);
         }
         if claims.exp.is_none() {
-            claims.exp = Some(now + Duration::seconds(ttl_secs));
+            claims.exp = Some(claims_plus_secs(now, ttl_secs));
         }
         if claims.iss.is_none() {
             claims.iss = self.config.issuer.clone();

@@ -38,6 +38,21 @@ fn now_secs() -> u64 {
     chrono::Utc::now().timestamp() as u64
 }
 
+/// `secs` from now, in the active claims time type (dual run,
+/// CHRONO-JIFF-DUALRUN.md): chrono by default, jiff under the feature.
+#[cfg(all(feature = "revocation", not(feature = "jiff")))]
+fn dualrun_expiring_in(secs: i64) -> chrono::DateTime<chrono::Utc> {
+    chrono::Utc::now() + chrono::Duration::seconds(secs)
+}
+
+/// `secs` from now in the active claims time type (jiff arm).
+#[cfg(all(feature = "revocation", feature = "jiff"))]
+fn dualrun_expiring_in(secs: i64) -> jiff::Timestamp {
+    jiff::Timestamp::now()
+        .saturating_add(jiff::Span::new().seconds(secs))
+        .unwrap_or(jiff::Timestamp::MAX)
+}
+
 fn mint_service(ttl_field: &str, ttl: i64) -> JwtService {
     let mut config = JwtConfig {
         algorithm: JwtAlgorithm::HS256,
@@ -445,11 +460,10 @@ mod revocation_config_tests {
     }
 
     fn claims_with_jti(jti: Option<&str>) -> StandardClaims {
-        use chrono::{Duration, Utc};
         StandardClaims {
             sub: Some("user-1".to_string()),
             iss: Some("config-matrix-issuer".to_string()),
-            exp: Some(Utc::now() + Duration::seconds(3600)),
+            exp: Some(dualrun_expiring_in(3600)),
             jti: jti.map(str::to_string),
             ..Default::default()
         }
