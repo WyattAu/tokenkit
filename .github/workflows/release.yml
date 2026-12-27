@@ -1,13 +1,22 @@
-# Tag-triggered publish via the estate release gate (release-kit).
-# The gate runs the full quality matrix before cargo publish --locked.
+# Tag-triggered publish. Uses crates.io trusted publishing (OIDC):
+# the tokenkit crate must list this repo in its trusted publishers on
+# crates.io. The full quality gate runs separately on the tag push via
+# ci.yml (same commit).
 name: release
 on:
   push:
     tags: ["v*"]
 
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
-  release:
-    uses: WyattAu/engineering-standards/.github/workflows/release-kit.yml@kit-v1
-    with:
-      crate: tokenkit
-    secrets: inherit
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+      - name: Publish to crates.io (trusted publishing)
+        run: cargo publish --locked -p tokenkit
