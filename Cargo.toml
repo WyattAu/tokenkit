@@ -1,6 +1,6 @@
 [package]
 name = "tokenkit"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2024"
 rust-version = "1.88"
 description = "Type-safe JWT encode/decode for Rust with configurable validation, secret rotation, key rotation, and revocation support"
@@ -11,7 +11,7 @@ categories = ["authentication", "web-programming"]
 exclude = ["/target"]
 
 [dependencies]
-jsonwebtoken = { version = "11", features = ["rust_crypto"] }
+jsonwebtoken = { version = "11", features = ["aws_lc_rs"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 chrono = { version = "0.4", features = ["serde"] }

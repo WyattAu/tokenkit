@@ -1,0 +1,13 @@
+# Tag-triggered publish via the estate release gate (release-kit).
+# The gate runs the full quality matrix before cargo publish --locked.
+name: release
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  release:
+    uses: WyattAu/engineering-standards/.github/workflows/release-kit.yml@kit-v1
+    with:
+      crate: tokenkit
+    secrets: inherit

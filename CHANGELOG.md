@@ -5,6 +5,24 @@ Changelog](https://keepachangelog.com/): versions follow [semver](https://semver
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-27
+
+### Security
+
+- Switched the jsonwebtoken backend from `rust_crypto` to `aws_lc_rs`:
+  removes the rsa 0.9 (RUSTSEC-2023-0071), crypto-bigint 0.5
+  (RUSTSEC-2026-0387) and curve25519-dalek 4 (RUSTSEC-2026-0620) chains
+  from every consumer graph. Public API unchanged (backend-agnostic
+  key/token types).
+- Dependency wave: quinn-proto 0.11.18, quinn-udp 0.5.16, rustls 0.23.49,
+  rustls-webpki 0.103.16, serde_json 1.0.157, url 2.5.9,
+  webpki-root-certs 1.0.10 (0 RUSTSEC advisories open).
+
+### Added
+
+- Tag-triggered release workflow via the estate release gate
+  (release-kit, OMNI-CORE 11h).
+
 ## [1.0.0] - 2026-10-24
 
 ### Declared stable
