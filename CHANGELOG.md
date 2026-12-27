@@ -5,7 +5,27 @@ Changelog](https://keepachangelog.com/): versions follow [semver](https://semver
 
 ## [Unreleased]
 
-## [1.0.2] - 2026-12-27
+## [2.0.0] - 2026-12-27
+
+### BREAKING
+
+- Default jsonwebtoken crypto backend is now aws_lc_rs (was rust_crypto).
+  cargo-semver-checks flags the observable surface change; consumers that
+  relied on the RustCrypto backend's exact key material handling must
+  pin tokenkit 1.x or migrate their key formats. The token type surface
+  is unchanged.
+
+## [Unreleased]
+
+## [2.0.0] - 2026-12-27
+
+### BREAKING
+
+- Default jsonwebtoken crypto backend is now aws_lc_rs (was rust_crypto).
+  cargo-semver-checks flags the observable surface change; consumers that
+  relied on the RustCrypto backend's exact key material handling must
+  pin tokenkit 1.x or migrate their key formats. The token type surface
+  is unchanged.
 
 ### Security
 

@@ -1,6 +1,6 @@
 [package]
 name = "tokenkit"
-version = "1.0.2"
+version = "2.0.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Type-safe JWT encode/decode for Rust with configurable validation, secret rotation, key rotation, and revocation support"
