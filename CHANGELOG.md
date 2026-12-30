@@ -5,6 +5,20 @@ Changelog](https://keepachangelog.com/): versions follow [semver](https://semver
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-30
+
+### BREAKING
+
+- Deleted the chrono dual-run arm: `StandardClaims::exp/iat` are now
+  `jiff::Timestamp` (the same numeric-seconds JWT wire form; the Rust
+  type changed). Consumers constructing or parsing claims with chrono
+  types migrate to jiff.
+
+### Security
+
+- Removes the unmaintained chrono 0.4 dependency from the graph
+  (RUSTSEC-2026-0543); jiff 1.1 is the only time engine.
+
 ## [2.0.0] - 2026-12-27
 
 ### BREAKING
@@ -16,6 +30,20 @@ Changelog](https://keepachangelog.com/): versions follow [semver](https://semver
   is unchanged.
 
 ## [Unreleased]
+
+## [3.0.0] - 2026-12-30
+
+### BREAKING
+
+- Deleted the chrono dual-run arm: `StandardClaims::exp/iat` are now
+  `jiff::Timestamp` (the same numeric-seconds JWT wire form; the Rust
+  type changed). Consumers constructing or parsing claims with chrono
+  types migrate to jiff.
+
+### Security
+
+- Removes the unmaintained chrono 0.4 dependency from the graph
+  (RUSTSEC-2026-0543); jiff 1.1 is the only time engine.
 
 ## [2.0.0] - 2026-12-27
 
