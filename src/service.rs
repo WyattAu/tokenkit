@@ -1,5 +1,3 @@
-#[cfg(not(feature = "jiff"))]
-use chrono::{Duration, Utc};
 #[cfg(feature = "rotation")]
 use jsonwebtoken::decode_header;
 use jsonwebtoken::{DecodingKey, EncodingKey, Header, Validation, decode, encode};
@@ -423,37 +421,19 @@ pub struct JwtService {
     revocation: Option<Box<dyn TokenRevocationStore>>,
 }
 
-// --- dual-run chrono/jiff time surface (CHRONO-JIFF-DUALRUN.md) ---
+// --- claims time surface (CHRONO-JIFF-DUALRUN.md deletion step) ---
 //
 // The claims time fields are the only date surface: the stamping helper
 // reads the wall clock and advances it by the token TTL. These two helpers
-// isolate those reads so the differential test pins them. chrono is the
-// default arm; the `jiff` feature swaps it.
+// isolate those reads. jiff's saturating add hardens the TTL advance that
+// chrono's arithmetic would panic on overflow.
 
-/// The current time in the active claims time type.
-#[cfg(not(feature = "jiff"))]
-pub(crate) fn claims_now() -> chrono::DateTime<chrono::Utc> {
-    Utc::now()
-}
-
-/// The current time in the active claims time type (jiff arm).
-#[cfg(feature = "jiff")]
+/// The current time in the claims time type.
 pub(crate) fn claims_now() -> jiff::Timestamp {
     jiff::Timestamp::now()
 }
 
-/// `now` advanced by `ttl_secs`, in the active claims time type.
-#[cfg(not(feature = "jiff"))]
-pub(crate) fn claims_plus_secs(
-    now: chrono::DateTime<chrono::Utc>,
-    ttl_secs: i64,
-) -> chrono::DateTime<chrono::Utc> {
-    now + Duration::seconds(ttl_secs)
-}
-
-/// `now` advanced by `ttl_secs` (jiff arm; saturates at jiff's range ends
-/// where the chrono arm would panic on overflow).
-#[cfg(feature = "jiff")]
+/// `now` advanced by `ttl_secs` (saturates at jiff's range ends).
 pub(crate) fn claims_plus_secs(now: jiff::Timestamp, ttl_secs: i64) -> jiff::Timestamp {
     now.saturating_add(jiff::Span::new().seconds(ttl_secs))
         .unwrap_or(jiff::Timestamp::MAX)

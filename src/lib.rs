@@ -30,7 +30,7 @@
 //! let service = JwtService::new(config);
 //! let claims = Claims {
 //!     sub: Some("user-123".to_string()),
-//!     exp: Some(chrono::Utc::now().timestamp() as u64 + 3600),
+//!     exp: Some(jiff::Timestamp::now().as_second() as u64 + 3600),
 //!     iss: Some("my-app".to_string()),
 //! };
 //!
@@ -88,7 +88,7 @@ mod tests {
     }
 
     fn now_plus_secs(secs: u64) -> u64 {
-        chrono::Utc::now().timestamp() as u64 + secs
+        jiff::Timestamp::now().as_second() as u64 + secs
     }
 
     #[test]
@@ -671,7 +671,7 @@ mod proptest_tests {
             let service = JwtService::new(config);
             let claims = NumericClaims {
                 sub: Some(sub.clone()),
-                exp: Some(chrono::Utc::now().timestamp() as u64 + 3600),
+                exp: Some(jiff::Timestamp::now().as_second() as u64 + 3600),
                 iss: Some("test-issuer".to_string()),
                 aud: None,
             };
@@ -697,7 +697,7 @@ mod proptest_tests {
             let service2 = JwtService::new(config2);
             let claims = NumericClaims {
                 sub: Some("user-1".to_string()),
-                exp: Some(chrono::Utc::now().timestamp() as u64 + 3600),
+                exp: Some(jiff::Timestamp::now().as_second() as u64 + 3600),
                 iss: None,
                 aud: None,
             };

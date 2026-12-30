@@ -35,7 +35,7 @@ fn fresh_claims() -> StandardClaims {
 }
 
 fn now_secs() -> u64 {
-    chrono::Utc::now().timestamp() as u64
+    jiff::Timestamp::now().as_second() as u64
 }
 
 fn mint_service(ttl_field: &str, ttl: i64) -> JwtService {
@@ -231,7 +231,7 @@ mod jwks_config_tests {
         header.kid = Some(kid.to_string());
         jsonwebtoken::encode(
             &header,
-            &serde_json::json!({"sub": "u1", "exp": chrono::Utc::now().timestamp() as u64 + 3600}),
+            &serde_json::json!({"sub": "u1", "exp": jiff::Timestamp::now().as_second() as u64 + 3600}),
             &jsonwebtoken::EncodingKey::from_secret(b"secret"),
         )
         .unwrap()
@@ -444,15 +444,8 @@ mod revocation_config_tests {
         }
     }
 
-    /// `secs` from now, in the active claims time type (dual run,
-    /// CHRONO-JIFF-DUALRUN.md): chrono by default, jiff under the feature.
-    #[cfg(not(feature = "jiff"))]
-    fn dualrun_expiring_in(secs: i64) -> chrono::DateTime<chrono::Utc> {
-        chrono::Utc::now() + chrono::Duration::seconds(secs)
-    }
-
-    /// `secs` from now in the active claims time type (jiff arm).
-    #[cfg(feature = "jiff")]
+    /// `secs` from now in the claims time type (CHRONO-JIFF-DUALRUN.md
+    /// deletion step: jiff only).
     fn dualrun_expiring_in(secs: i64) -> jiff::Timestamp {
         jiff::Timestamp::now()
             .saturating_add(jiff::Span::new().seconds(secs))

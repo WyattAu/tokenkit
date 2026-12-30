@@ -13,7 +13,7 @@ struct NumericClaims {
 }
 
 fn now_plus_secs(secs: i64) -> i64 {
-    chrono::Utc::now().timestamp() + secs
+    jiff::Timestamp::now().as_second() + secs
 }
 
 /// Kill mutant: `decoding_key -> Ok(Default::default())`.

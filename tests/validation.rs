@@ -26,7 +26,7 @@ struct NumericClaims {
 }
 
 fn now(secs: i64) -> u64 {
-    (chrono::Utc::now().timestamp() + secs) as u64
+    (jiff::Timestamp::now().as_second() + secs) as u64
 }
 
 fn claims(exp: u64, iss: &str, aud: Option<&str>) -> NumericClaims {

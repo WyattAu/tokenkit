@@ -90,3 +90,10 @@ claims and decodes it with `jsonwebtoken`'s validation.
   unconditionally, and port the remaining numeric-only test helpers to
   jiff. If the ADR is no-go, delete the jiff dependency, feature, and arms
   instead. The chrono path is not deleted in this lane.
+
+## Deletion executed (lane J1, RUSTSEC-2026-0543)
+
+The documented deletion step is applied: chrono left the dependency graph,
+jiff is the only engine, the dual-run differential harness is retired.
+Classified-delta notes above are retained as the migration evidence. The
+advisory deny (cargo deny advisories, RUSTSEC-2026-0543) is clear.

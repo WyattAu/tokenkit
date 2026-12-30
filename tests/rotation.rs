@@ -29,7 +29,7 @@ struct NumericClaims {
 fn claims() -> NumericClaims {
     NumericClaims {
         sub: Some("user-1".to_string()),
-        exp: Some(chrono::Utc::now().timestamp() as u64 + 3600),
+        exp: Some(jiff::Timestamp::now().as_second() as u64 + 3600),
         iss: Some("issuer".to_string()),
         aud: None,
     }
